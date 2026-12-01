@@ -7,6 +7,7 @@
 # - Rust: units and non-VM integration, with llvm-cov coverage
 # - Python: pytest with -m "not integration"
 # - Node.js: vitest unit project
+# - Ruby: rspec unit suite with Cobertura coverage
 # - Go: SDK, networking bridge, runner, image service and Secret Server; API: Jest with Postgres and Redis
 # - Dashboard: vitest with jsdom, v8 coverage
 # - Plugins: Python package tests and real CLI check/dist commands
@@ -106,11 +107,13 @@ jobs:
       rust-toolchain: ${{ steps.config.outputs.rust-toolchain }}
       python-test-matrix: ${{ steps.config.outputs.python-test-matrix }}
       node-test-matrix: ${{ steps.config.outputs.node-test-matrix }}
+      ruby-test-matrix: ${{ steps.config.outputs.ruby-test-matrix }}
       # Keep file selection separate: deferred SDK coverage is not an empty diff.
       sdk-tests-enabled: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
       rust: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.rust == 'true' }}
       python: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.python == 'true' }}
       node: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.node == 'true' }}
+      ruby: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.ruby == 'true' }}
       go: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.go == 'true' }}
       api: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.api == 'true' }}
       dashboard: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.dashboard == 'true' }}
@@ -245,6 +248,19 @@ jobs:
               - 'make/dev.mk'
               - 'make/test.mk'
               - 'make/coverage.mk'
+              - 'codecov.yml'
+              - '.github/ci-config.json'
+              - '.github/actions/ci-config/**/!(*.md)'
+              - '.github/workflows/test.yml'
+            ruby:
+              - 'sdks/ruby/**/!(*.md)'
+              - 'Makefile'
+              - 'make/vars.mk'
+              - 'make/dev.mk'
+              - 'make/test.mk'
+              - 'make/coverage.mk'
+              - 'make/quality.mk'
+              - '.pre-commit-config.yaml'
               - 'codecov.yml'
               - '.github/ci-config.json'
               - '.github/actions/ci-config/**/!(*.md)'
@@ -635,6 +651,48 @@ jobs:
         with:
           files: target/coverage/node/lcov.info
           flags: node
+          use_oidc: true
+          disable_search: true
+          fail_ci_if_error: true
+
+  # Ruby SDK unit tests and coverage (pure Ruby over the REST API).
+  ruby:
+    name: Ruby Tests (${{ matrix.platform.target }} / Ruby ${{ matrix.ruby-version }})
+    needs: changes
+    if: ${{ needs.changes.outputs.sdk-tests-enabled == 'true' && needs.changes.outputs.ruby == 'true' }}
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.changes.outputs.ruby-test-matrix) }}
+
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+          bundler-cache: true
+          working-directory: sdks/ruby
+
+      # RuboCop parses with the target version, so the floor is the meaningful leg.
+      - name: Lint the Ruby SDK
+        if: matrix.platform.target == 'linux-x64-gnu' && matrix.ruby-version == '3.3'
+        run: make lint:ruby
+
+      - name: Run Ruby unit tests with coverage
+        run: make coverage:ruby
+
+      - name: Upload Ruby coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          files: target/coverage/ruby/coverage.xml
+          flags: ruby
           use_oidc: true
           disable_search: true
           fail_ci_if_error: true
@@ -1034,6 +1092,7 @@ jobs:
           needs.changes.outputs.rust == 'false' &&
           needs.changes.outputs.python == 'false' &&
           needs.changes.outputs.node == 'false' &&
+          needs.changes.outputs.ruby == 'false' &&
           needs.changes.outputs.go == 'false' &&
           needs.changes.outputs.api == 'false' &&
           needs.changes.outputs.dashboard == 'false' &&
@@ -1060,7 +1119,7 @@ jobs:
   # NOTE: keep `needs` in sync with the jobs above when adding/removing jobs.
   test-conclusion:
     name: Test (conclusion)
-    needs: [changes, infra, rust, serve-rest-e2e, python, node, go, secret-server-postgres, setup, api, dashboard, plugins, guest_artifacts, coverage-empty]
+    needs: [changes, infra, rust, serve-rest-e2e, python, node, ruby, go, secret-server-postgres, setup, api, dashboard, plugins, guest_artifacts, coverage-empty]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions: {}

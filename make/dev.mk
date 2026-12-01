@@ -1,4 +1,4 @@
-PHONY_TARGETS += _ensure-python-deps _ensure-node-deps _ensure-apps-deps
+PHONY_TARGETS += _ensure-python-deps _ensure-node-deps _ensure-ruby-deps _ensure-apps-deps
 PHONY_TARGETS += build\:e2e\:drivers
 PHONY_TARGETS += build\:e2e\:release-drivers
 
@@ -15,6 +15,13 @@ _ensure-node-deps:
 	@if [ ! -d sdks/node/node_modules ]; then \
 		echo "📦 Installing Node SDK dependencies..."; \
 		cd sdks/node && npm install --silent; \
+	fi
+
+# Ensure Ruby SDK dependencies are installed (lightweight, no build).
+_ensure-ruby-deps:
+	@if ! (cd sdks/ruby && bundle check >/dev/null 2>&1); then \
+		echo "📦 Installing Ruby SDK dependencies..."; \
+		cd sdks/ruby && bundle install; \
 	fi
 
 # Ensure the apps/ yarn workspace (NestJS control plane etc.) is installed.
@@ -34,6 +41,9 @@ _ensure-apps-deps:
 dev\:python: $(if $(SETUP_DONE),,runtime\:debug) _ensure-python-deps
 	@echo "🔨 Building wheel with maturin (embedded-runtime)..."
 	@. .venv/bin/activate && pip install -q maturin && cd sdks/python && maturin develop --uv
+
+dev\:ruby: _ensure-ruby-deps
+	@echo "✅ Ruby SDK dependencies installed. Run: cd sdks/ruby && bundle exec rspec"
 
 dev\:c: $(if $(SETUP_DONE),,runtime\:debug)
 	@echo "🔨 Building C SDK (debug)..."

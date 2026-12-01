@@ -2,6 +2,7 @@ PHONY_TARGETS += test test\:unit\:cli test\:unit\:vmm test\:unit\:guest test\:gu
 PHONY_TARGETS += test\:integration\:vmm\:kvm test\:integration\:vmm\:elf test\:integration\:vmm\:linux _ensure-kvm _ensure-vmm-kernel test\:vmm\:boot
 PHONY_TARGETS += test\:integration\:vmm\:hvf _ensure-hvf
 PHONY_TARGETS += test\:apps\:runner
+PHONY_TARGETS += test\:unit\:ruby test\:integration\:ruby test\:all\:ruby test\:changed\:ruby
 PHONY_TARGETS += test\:unit\:openapi\:server
 PHONY_TARGETS += test\:apps\:infra-local
 PHONY_TARGETS += test\:apps\:mbuild
@@ -48,6 +49,7 @@ CARGOTEST_FILTER = $(if $(FILTER),$(FILTER),)
 REST_CARGOTEST_FILTER = $(if $(FILTER),$(FILTER),rest::)
 PYTEST_FILTER    = $(if $(FILTER),-k '$(FILTER)',)
 VITEST_FILTER    = $(if $(FILTER),-t '$(FILTER)',)
+RSPEC_FILTER     = $(if $(FILTER),-e '$(FILTER)',)
 CTEST_FILTER     = $(if $(FILTER),-R '$(FILTER)',)
 GOTEST_FILTER    = $(if $(FILTER),-run '$(FILTER)',)
 # RACE=1 runs the Go suites under the race detector; the detector's slowdown
@@ -177,6 +179,9 @@ test\:changed\:c:
 test\:changed\:go:
 	@$(MAKE) test:unit:go
 
+test\:changed\:ruby:
+	@$(MAKE) test:all:ruby
+
 test\:changed\:apps:
 	@$(MAKE) test:apps
 
@@ -244,15 +249,15 @@ test\:integration\:core:
 	@echo "── Core integration suites (rust, cli) ──"
 	$(call run_integration_suites,test:integration:rust test:integration:cli)
 
-# SDK unit suites: Python unit + Node unit + C unit + Go unit.
+# SDK unit suites: Python unit + Node unit + Ruby unit + C unit + Go unit.
 test\:unit\:sdk:
-	@echo "── SDK unit suites (python, node, c, go) ──"
-	$(call run_suites,test:unit:python test:unit:node test:unit:c test:unit:go)
+	@echo "── SDK unit suites (python, node, ruby, c, go) ──"
+	$(call run_suites,test:unit:python test:unit:node test:unit:ruby test:unit:c test:unit:go)
 
 # SDK integration suites run on the VM-capable E2E runner, including Go archives.
 test\:integration\:sdk:
-	@echo "── SDK integration suites (python, node, c, go) ──"
-	$(call run_integration_suites,test:integration:python test:integration:node test:integration:c test:integration:go)
+	@echo "── SDK integration suites (python, node, ruby, c, go) ──"
+	$(call run_integration_suites,test:integration:python test:integration:node test:integration:ruby test:integration:c test:integration:go)
 
 # Rust unit tests (parallel via nextest, fallback to serial cargo test).
 #
@@ -716,6 +721,24 @@ test\:integration\:go: dev\:go
 # Go SDK full suite.
 test\:all\:go:
 	@$(MAKE) test:unit:go
+
+# Ruby SDK unit tests (no VM or server required).
+test\:unit\:ruby: _ensure-ruby-deps
+	@echo "🧪 Running Ruby SDK unit tests..."
+	@cd sdks/ruby && bundle exec rspec --tag ~integration $(RSPEC_FILTER)
+
+# Ruby SDK integration tests need a running `boxlite serve`.
+test\:integration\:ruby: _ensure-ruby-deps
+	@if [ "$$BOXLITE_INTEGRATION" != "1" ]; then \
+		echo "⏭️  Skipping Ruby SDK integration tests (set BOXLITE_INTEGRATION=1 and BOXLITE_REST_URL)"; \
+	else \
+		echo "🧪 Running Ruby SDK integration tests..."; \
+		cd sdks/ruby && bundle exec rspec --tag integration $(RSPEC_FILTER); \
+	fi
+
+# Ruby SDK full suite.
+test\:all\:ruby:
+	$(call run_suites,test:unit:ruby test:integration:ruby)
 
 # apps/ workspace test matrix (all Nx projects). FILTER maps to Jest's
 # --testNamePattern (per-runner semantics, like the other suites).

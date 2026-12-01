@@ -1,4 +1,4 @@
-PHONY_TARGETS += coverage\:cli coverage codecov coverage\:go\:checkpoint
+PHONY_TARGETS += coverage\:cli coverage codecov coverage\:go\:checkpoint coverage\:ruby
 
 # Match Codecov's exclusions locally: production guest and SDK code must not
 # disappear from the denominator just because their tests run separately.
@@ -135,6 +135,11 @@ coverage\:python: _ensure-python-deps
 
 coverage\:node: _ensure-node-deps
 	@cd sdks/node && npm test -- --coverage $(VITEST_FILTER)
+
+coverage\:ruby: _ensure-ruby-deps
+	@mkdir -p target/coverage/ruby
+	@cd sdks/ruby && COVERAGE=1 COVERAGE_DIR=../../target/coverage/ruby \
+		bundle exec rspec --tag ~integration $(RSPEC_FILTER)
 
 coverage\:infra: _ensure-infra-deps
 	@apps/infra/node_modules/.bin/c8 --all --include='apps/infra/**/*.{ts,js,mjs}' \

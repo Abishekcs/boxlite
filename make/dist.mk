@@ -39,3 +39,7 @@ dist\:go:
 	@cargo build --release -p boxlite-c
 	@bash $(SCRIPT_DIR)/build/fix-go-symbols.sh target/release/libboxlite.a
 	@echo "✅ Go SDK release built"
+
+dist\:ruby:
+	@echo "📦 Building boxlite gem..."
+	@cd sdks/ruby && gem build boxlite.gemspec

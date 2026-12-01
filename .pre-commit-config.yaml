@@ -23,6 +23,8 @@ repos:
             .*\.c|
             .*\.h|
             .*\.go|
+            .*\.rb|
+            sdks/ruby/boxlite\.gemspec|
             .*/Cargo\.toml|
             Cargo\.lock|
             sdks/python/pyproject\.toml|

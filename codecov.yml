@@ -30,6 +30,8 @@ flags:
     carryforward: true
   node:
     carryforward: true
+  ruby:
+    carryforward: true
   go:
     carryforward: true
   api:
@@ -51,6 +53,7 @@ ignore:
   # `tests.rs` and `*_tests.rs` modules.
   - "**/tests/**"
   - "**/test/**"
+  - "**/spec/**"
   # The whole app is the end-to-end suite, so no naming convention marks its
   # fixtures, conftest and per-SDK drivers as tests.
   - "apps/e2e/**"

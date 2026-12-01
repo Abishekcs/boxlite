@@ -17,6 +17,9 @@ on:
       node-versions:
         description: 'JSON array of Node.js versions to test'
         value: ${{ jobs.config.outputs.node-versions }}
+      ruby-versions:
+        description: 'JSON array of Ruby versions to test'
+        value: ${{ jobs.config.outputs.ruby-versions }}
       node-build-version:
         description: 'Node.js version for building'
         value: ${{ jobs.config.outputs.node-build-version }}
@@ -40,6 +43,7 @@ jobs:
       platforms: ${{ steps.config.outputs.platforms }}
       python-versions: ${{ steps.config.outputs.python-versions }}
       node-versions: ${{ steps.config.outputs.node-versions }}
+      ruby-versions: ${{ steps.config.outputs.ruby-versions }}
       node-build-version: ${{ steps.config.outputs.node-build-version }}
       go-version: ${{ steps.config.outputs.go-version }}
       rust-toolchain: ${{ steps.config.outputs.rust-toolchain }}

@@ -35,7 +35,7 @@ function acceptsFiles(name: string, event: string, files: string[]) {
   }, false))
 }
 
-for (const path of ['sdks/go/README.md', 'sdks/python/README.md', 'sdks/node/README.md', 'src/cli/README.md', 'apps/api/README.md', 'make/help.mk', 'make/clean.mk']) {
+for (const path of ['sdks/go/README.md', 'sdks/python/README.md', 'sdks/node/README.md', 'sdks/ruby/README.md', 'src/cli/README.md', 'apps/api/README.md', 'make/help.mk', 'make/clean.mk']) {
   test(`unrelated prose or Make utilities do not rebuild SDKs: ${path}`, () => {
     assert.deepEqual(testSuites([path]), [])
   })
@@ -64,11 +64,13 @@ for (const [path, expected] of [
   ['scripts/test/coverage-bindings.sh', ['rust', 'infra']],
   ['tests/scripts/test_native_coverage.py', ['rust', 'infra']],
   ['sdks/node/lib/options.ts', ['node']],
+  ['sdks/ruby/lib/boxlite/client.rb', ['ruby']],
+  ['sdks/ruby/spec/unit/client_spec.rb', ['ruby']],
   ['src/cli/src/main.rs', ['rust']],
   ['src/vmm/src/vm.rs', ['rust', 'vmm']],
   ['src/vmm/boot/kernel.lock', ['rust', 'vmm']],
-  ['make/coverage.mk', ['rust', 'vmm', 'python', 'node', 'go', 'api', 'infra']],
-  ['make/quality.mk', ['go']],
+  ['make/coverage.mk', ['rust', 'vmm', 'python', 'node', 'ruby', 'go', 'api', 'infra']],
+  ['make/quality.mk', ['ruby', 'go']],
   ['.github/workflows/lint.yml', ['go', 'infra']],
   ['openapi/box.openapi.yaml', ['rust', 'api']],
   ['openapi/admin.openapi.yaml', ['rust', 'api']],
@@ -80,7 +82,7 @@ for (const [path, expected] of [
 
 // Anything a suite filter selects on must also reach the workflow that runs
 // the filter, or a push to main changes the suite's inputs and tests nothing.
-for (const path of ['apps/runner/cmd/runner/main.go', 'apps/secret-server/internal/encryption/cipher.go', 'apps/secret-server/internal/encryption/cipher_test.go', 'apps/secret-server/go.mod', 'apps/go.work', 'apps/go.work.sum', 'openapi/box.openapi.yaml', 'openapi/admin.openapi.yaml']) {
+for (const path of ['apps/runner/cmd/runner/main.go', 'apps/secret-server/internal/encryption/cipher.go', 'apps/secret-server/internal/encryption/cipher_test.go', 'apps/secret-server/go.mod', 'apps/go.work', 'apps/go.work.sum', 'sdks/ruby/lib/boxlite/client.rb', 'openapi/box.openapi.yaml', 'openapi/admin.openapi.yaml']) {
   test(`a push that selects a suite reaches the Test workflow: ${path}`, () => {
     assert.equal(acceptsFiles('test.yml', 'push', [path]), true)
   })
@@ -196,7 +198,7 @@ for (const result of ['skipped', 'success', 'failure', 'cancelled']) {
 }
 
 const coverageWorkflow: any = loadYaml(readFileSync(join(REPO_ROOT, '.github/workflows/test.yml'), 'utf8'))
-const coverageSuites = ['rust', 'python', 'node', 'go', 'api', 'dashboard', 'plugins', 'infra']
+const coverageSuites = ['rust', 'python', 'node', 'ruby', 'go', 'api', 'dashboard', 'plugins', 'infra']
 
 for (const path of ['scripts/plugins/boxlite.py', 'scripts/plugins/.coveragerc',
   'tests/plugins/test_boxlite_package.py', 'plugins/boxlite-claude/skills/boxlite-setup/SKILL.md',

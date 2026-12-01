@@ -26,6 +26,7 @@ fmt\:all:
 	@$(MAKE) fmt:node
 	@$(MAKE) fmt:c
 	@$(MAKE) fmt:go
+	@$(MAKE) fmt:ruby
 	@$(MAKE) fmt:apps
 	@echo "✅ Formatting complete"
 
@@ -47,6 +48,7 @@ fmt\:check\:all:
 	@$(MAKE) fmt:check:node
 	@$(MAKE) fmt:check:c
 	@$(MAKE) fmt:check:go
+	@$(MAKE) fmt:check:ruby
 	@$(MAKE) fmt:check:apps
 	@echo "✅ Formatting checks passed"
 
@@ -73,6 +75,14 @@ fmt\:node: _ensure-node-deps
 fmt\:check\:node: _ensure-node-deps
 	@echo "🔍 Checking Node SDK formatting..."
 	@cd sdks/node && npm run format:check
+
+fmt\:ruby: _ensure-ruby-deps
+	@echo "🔧 Formatting Ruby SDK..."
+	@cd sdks/ruby && bundle exec rubocop -a
+
+fmt\:check\:ruby: _ensure-ruby-deps
+	@echo "🔍 Checking Ruby SDK formatting..."
+	@cd sdks/ruby && bundle exec rubocop
 
 fmt\:c:
 	@echo "🔧 Formatting C SDK..."
@@ -135,6 +145,7 @@ lint\:all:
 	@$(MAKE) lint:node
 	@$(MAKE) lint:c
 	@$(MAKE) lint:go
+	@$(MAKE) lint:ruby
 	@$(MAKE) lint:apps
 	@echo "✅ Lint checks passed"
 
@@ -235,6 +246,10 @@ lint\:go:
 	@cd src/deps/libgvproxy-sys/gvproxy-bridge && go vet ./...
 	@cd apps/image-service && go vet ./...
 	@$(MAKE) lint:apps:secret-server
+
+lint\:ruby: _ensure-ruby-deps
+	@echo "🔍 Linting Ruby SDK..."
+	@cd sdks/ruby && bundle exec rubocop
 
 clippy: _ensure-python-deps
 	@echo "🔍 Running Rust clippy checks..."

@@ -34,6 +34,9 @@ outputs:
   node-test-matrix:
     description: Node.js test matrix entries.
     value: ${{ steps.config.outputs.node-test-matrix }}
+  ruby-test-matrix:
+    description: Ruby test matrix entries.
+    value: ${{ steps.config.outputs.ruby-test-matrix }}
 
 runs:
   using: composite
@@ -49,7 +52,7 @@ runs:
         esac
         config="$GITHUB_ACTION_PATH/../../ci-config.json"
         jq -r 'to_entries[] | "\(.key)=\(.value | if type == "string" then . else tojson end)"' "$config" >> "$GITHUB_OUTPUT"
-        for sdk in python node; do
+        for sdk in python node ruby; do
           matrix=$(jq -c --arg sdk "$sdk" --arg full "$FULL_MATRIX" '
             .[$sdk + "-versions"] as $versions
             | [.platforms[] as $platform | $versions[]

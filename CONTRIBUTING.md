@@ -313,6 +313,7 @@ sdks/
   node/           # Node.js SDK
   go/             # Go SDK
   c/              # C SDK
+  ruby/           # Ruby SDK
 openapi/          # REST API contract
 examples/         # Example code
 docs/             # Documentation (see Documentation below)
