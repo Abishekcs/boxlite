@@ -156,5 +156,5 @@ shape and the legacy flat `{"code","message"}` shape.
 
 The client opens one connection per request, holds no mutex across I/O, and never installs a
 scheduler. `Net::HTTP` and the WebSocket read/write loop use `read_nonblock`/`write_nonblock`
-with `wait_readable`/`wait_writable`, which reach a host scheduler's `io_wait` hook. Under Rage
-or Async, concurrent boxes overlap without threads; without a scheduler, calls block the thread.
+with `wait_readable`/`wait_writable`, which reach a host scheduler's `io_wait` hook. Under a
+fiber scheduler, concurrent boxes overlap without threads; without one, calls block the thread.

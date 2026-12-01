@@ -1,8 +1,10 @@
-# boxlite (Ruby SDK)
+# BoxLite Ruby SDK
 
 Ruby client for [BoxLite](https://github.com/boxlite-ai/boxlite). It talks to a running
 `boxlite serve` over REST and streams command output over WebSocket, with no background threads
 and no scheduler of its own.
+
+The gem is named `boxlite-ruby-sdk`; require it as `boxlite`.
 
 ```ruby
 require "boxlite"
@@ -21,13 +23,13 @@ end # the box is removed here, even if the block raises
 ## Install
 
 ```sh
-gem install boxlite
+gem install boxlite-ruby-sdk
 ```
 
 Or add it to a Gemfile:
 
 ```ruby
-gem "boxlite", "~> 0.15"
+gem "boxlite-ruby-sdk", "~> 0.15"
 ```
 
 ## Configure
@@ -141,21 +143,18 @@ are never retried.
 ## Fibers
 
 The client performs every wait through scheduler-aware primitives: `Net::HTTP` for REST and
-`read_nonblock`/`write_nonblock` plus `wait_readable`/`wait_writable` for WebSocket. Under a
-fiber scheduler such as Rage or Async, concurrent work overlaps without threads:
+`read_nonblock`/`write_nonblock` plus `wait_readable`/`wait_writable` for WebSocket. Under any
+host fiber scheduler, concurrent work overlaps without threads:
 
 ```ruby
-class SandboxController < ApplicationController
-  def show
-    BoxLite::SimpleBox.open(image: "alpine:latest") do |box|
-      render plain: box.exec("echo", "hello").stdout
-    end
-  end
+BoxLite::SimpleBox.open(image: "alpine:latest") do |box|
+  puts box.exec("echo", "hello").stdout
 end
 ```
 
-Rage runs each request in its own fiber. While one request waits on the server, the scheduler
-runs another, so a slow exec does not block the process. The gem never installs a scheduler.
+A fiber scheduler runs each unit of work in its own fiber. While one fiber waits on the server,
+the scheduler runs another, so a slow exec does not block the process. The gem never installs a
+scheduler.
 
 There is no `Thread.new`, no `Fiber.set_scheduler`, and no internal reactor. Without a
 scheduler, the same calls block the current thread and still work in a plain script.
@@ -163,10 +162,9 @@ scheduler, the same calls block the current thread and still work in a plain scr
 ## Development
 
 ```sh
-cd sdks/ruby
 bundle install
-bundle exec rspec              # unit tests
-bundle exec rubocop            # style
+make test          # unit tests
+make lint          # style
 ```
 
 Integration tests need a running server and an image:
@@ -174,11 +172,10 @@ Integration tests need a running server and an image:
 ```sh
 BOXLITE_INTEGRATION=1 \
 BOXLITE_REST_URL=http://127.0.0.1:8100 \
-bundle exec rspec spec/integration
+make test:integration
 ```
 
-From the repository root, `make test:unit:ruby` and `make lint:ruby` run the same checks, and
-`make coverage:ruby` writes a Cobertura report to `target/coverage/ruby/coverage.xml`.
+`make coverage` writes a Cobertura report to `coverage/coverage.xml`.
 
 ## Releasing
 
@@ -186,7 +183,7 @@ The gem version lives in `lib/boxlite/version.rb` and must match the GitHub rele
 (`v0.15.0` publishes `0.15.0`). Before tagging:
 
 1. Update `lib/boxlite/version.rb` and `CHANGELOG.md`.
-2. Run `make test:unit:ruby`, `make lint:ruby`, and `make dist:ruby`.
+2. Run `make test`, `make lint`, and `make build`.
 
 The `Build Ruby Gem` workflow runs those checks, builds the gem, installs it into a clean
 `GEM_HOME`, and pushes it to RubyGems when a GitHub release is published. Add a
@@ -197,8 +194,8 @@ release for offline installs.
 To publish by hand instead:
 
 ```sh
-make dist:ruby
-gem push sdks/ruby/boxlite-*.gem
+make build
+gem push boxlite-*.gem
 ```
 
 ## Current scope

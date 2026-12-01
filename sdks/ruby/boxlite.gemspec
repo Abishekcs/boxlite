@@ -3,7 +3,7 @@
 require_relative "lib/boxlite/version"
 
 Gem::Specification.new do |spec|
-  spec.name = "boxlite"
+  spec.name = "boxlite-ruby-sdk"
   spec.version = BoxLite::VERSION
   spec.authors = ["Dorian Zheng"]
   spec.email = ["xingzhengde72@gmail.com"]
@@ -14,13 +14,14 @@ Gem::Specification.new do |spec|
   spec.license = "Apache-2.0"
   spec.required_ruby_version = ">= 3.3.0"
 
+  source_code_uri = "https://github.com/Abishekcs/boxlite-ruby-sdk"
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "#{spec.homepage}/tree/main/sdks/ruby"
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/sdks/ruby/CHANGELOG.md"
+  spec.metadata["source_code_uri"] = source_code_uri
+  spec.metadata["changelog_uri"] = "#{source_code_uri}/blob/main/CHANGELOG.md"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.chdir(__dir__) do
-    Dir["lib/**/*.rb", "sig/**/*.rbi", "README.md", "CHANGELOG.md"]
+    Dir["lib/**/*.rb", "sig/**/*.rbi", "README.md", "CHANGELOG.md", "LICENSE"]
   end
   spec.require_paths = ["lib"]
 
