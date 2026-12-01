@@ -180,6 +180,27 @@ bundle exec rspec spec/integration
 From the repository root, `make test:unit:ruby` and `make lint:ruby` run the same checks, and
 `make coverage:ruby` writes a Cobertura report to `target/coverage/ruby/coverage.xml`.
 
+## Releasing
+
+The gem version lives in `lib/boxlite/version.rb` and must match the GitHub release tag
+(`v0.15.0` publishes `0.15.0`). Before tagging:
+
+1. Update `lib/boxlite/version.rb` and `CHANGELOG.md`.
+2. Run `make test:unit:ruby`, `make lint:ruby`, and `make dist:ruby`.
+
+The `Build Ruby Gem` workflow runs those checks, builds the gem, installs it into a clean
+`GEM_HOME`, and pushes it to RubyGems when a GitHub release is published. Add a
+`RUBYGEMS_API_KEY` repository secret from the RubyGems account that owns the gem; the workflow
+fails before pushing if it is missing. The same workflow attaches the `.gem` to the GitHub
+release for offline installs.
+
+To publish by hand instead:
+
+```sh
+make dist:ruby
+gem push sdks/ruby/boxlite-*.gem
+```
+
 ## Current scope
 
 This release covers configuration, box lifecycle, exec, streaming, and `SimpleBox` cleanup.
