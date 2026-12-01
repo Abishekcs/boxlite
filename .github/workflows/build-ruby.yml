@@ -54,7 +54,7 @@ jobs:
       - name: Verify a clean install
         run: |
           install_dir="$RUNNER_TEMP/gem-home"
-          gem install --install-dir "$install_dir" --no-document sdks/ruby/boxlite-*.gem
+          gem install --install-dir "$install_dir" --no-document sdks/ruby/boxlite-ruby-sdk-*.gem
           GEM_HOME="$install_dir" GEM_PATH="$install_dir" \
             ruby -e 'require "boxlite"; puts "boxlite #{BoxLite::VERSION}"'
 
@@ -62,7 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: boxlite-gem
-          path: sdks/ruby/boxlite-*.gem
+          path: sdks/ruby/boxlite-ruby-sdk-*.gem
           retention-days: 7
 
   publish:

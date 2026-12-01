@@ -163,8 +163,8 @@ scheduler, the same calls block the current thread and still work in a plain scr
 
 ```sh
 bundle install
-make test          # unit tests
-make lint          # style
+make test:unit:ruby    # unit tests
+make lint:ruby         # style
 ```
 
 Integration tests need a running server and an image:
@@ -172,10 +172,10 @@ Integration tests need a running server and an image:
 ```sh
 BOXLITE_INTEGRATION=1 \
 BOXLITE_REST_URL=http://127.0.0.1:8100 \
-make test:integration
+make test:integration:ruby
 ```
 
-`make coverage` writes a Cobertura report to `coverage/coverage.xml`.
+`make coverage:ruby` writes a Cobertura report to `target/coverage/ruby/coverage.xml`.
 
 ## Releasing
 
@@ -183,7 +183,7 @@ The gem version lives in `lib/boxlite/version.rb` and must match the GitHub rele
 (`v0.15.0` publishes `0.15.0`). Before tagging:
 
 1. Update `lib/boxlite/version.rb` and `CHANGELOG.md`.
-2. Run `make test`, `make lint`, and `make build`.
+2. Run `make test:unit:ruby`, `make lint:ruby`, and `make dist:ruby`.
 
 The `Build Ruby Gem` workflow runs those checks, builds the gem, installs it into a clean
 `GEM_HOME`, and pushes it to RubyGems when a GitHub release is published. Add a
@@ -194,8 +194,8 @@ release for offline installs.
 To publish by hand instead:
 
 ```sh
-make build
-gem push boxlite-*.gem
+make dist:ruby
+gem push sdks/ruby/boxlite-ruby-sdk-*.gem
 ```
 
 ## Current scope
